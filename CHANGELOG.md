@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/drewnorman/personal-site/compare/v0.4.0...v0.4.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **resume:** correct profile verb agreement ([fac7343](https://github.com/drewnorman/personal-site/commit/fac734363a80b9a0fb6c157c5da9ce1187e54ac6))
+
 ## [0.4.0](https://github.com/drewnorman/personal-site/compare/v0.3.0...v0.4.0) (2026-11-08)
 
 
