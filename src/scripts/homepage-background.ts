@@ -51,10 +51,10 @@ export function initializeHomepageBackground(canvas: HTMLCanvasElement, playback
           pauseOnBlur: false,
           pauseOnOutsideViewport: false,
           particles: {
-            links: { enable: true, color: particleColor, distance: 155, opacity: 0.85, width: 1 },
+            links: { enable: true, color: particleColor, distance: 155, opacity: 0.85, width: 1.4 },
             move: { enable: true, speed: 0.45, outModes: { default: 'out' } },
             number: { value: particleCount() },
-            opacity: { value: 0.75 },
+            opacity: { value: 0.45 },
             paint: { color: { value: particleColor } },
             size: { value: { min: 1, max: 1.8 } },
           },
