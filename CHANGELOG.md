@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.2](https://github.com/drewnorman/personal-site/compare/v0.4.1...v0.4.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **site:** update profile photo ([2173d95](https://github.com/drewnorman/personal-site/commit/2173d958574d54db530cb777cc06a181a177e632))
+* **site:** update profile photo ([552b48e](https://github.com/drewnorman/personal-site/commit/552b48e527acd65da79673dbfc8487a0c4b52fd2))
+
 ## [0.4.1](https://github.com/drewnorman/personal-site/compare/v0.4.0...v0.4.1) (2026-12-06)
 
 
