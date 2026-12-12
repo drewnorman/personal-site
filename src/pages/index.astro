@@ -41,7 +41,9 @@ const codeLinks = [
 
 <BaseLayout title={title} description={description}>
   <main class="isolate grid min-h-[100svh] w-full place-items-center box-border px-4 py-5 sm:py-8 md:py-12" aria-labelledby="intro-title">
-    <canvas id="homepage-background" class="invisible fixed inset-0 z-0 size-full !pointer-events-none opacity-[0.14] motion-reduce:invisible" aria-hidden="true"></canvas>
+    <div class="homepage-background pointer-events-none fixed inset-x-0 top-0 z-0 overflow-hidden" aria-hidden="true">
+      <canvas id="homepage-background" class="invisible absolute !pointer-events-none opacity-[0.14] motion-reduce:invisible"></canvas>
+    </div>
 
     <section class="@container relative z-10 w-full max-w-[46rem] text-center" data-animate-root>
       <div class="mx-auto mb-3 aspect-square size-44 overflow-hidden rounded-full sm:mb-4 sm:~w-56/80 sm:~h-56/80" data-animate="portrait">
@@ -110,21 +112,37 @@ const codeLinks = [
 
     <button
       id="background-playback"
-      class="group invisible fixed bottom-3 right-3 z-20 grid size-11 place-items-center rounded-full bg-black/10 text-white transition-colors hover:bg-black/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:invisible sm:bottom-4 sm:right-4"
+      class="group invisible fixed bottom-3 right-3 z-20 grid size-11 place-items-center rounded-full text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:invisible sm:bottom-4 sm:right-4"
       type="button"
       aria-label="Pause background"
       title="Pause background"
       data-paused="false"
     >
-      <svg class="size-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-        <path class="group-data-[paused=true]:hidden" d="M7 5h4v14H7zm6 0h4v14h-4z" />
-        <path class="hidden group-data-[paused=true]:block" d="M8 5v14l12-7z" />
-      </svg>
+      <span class="grid size-8 place-items-center rounded-full bg-black/10 transition-colors group-hover:bg-black/25" aria-hidden="true">
+        <svg class="size-4 fill-current" viewBox="0 0 24 24">
+          <path class="group-data-[paused=true]:hidden" d="M7 5h4v14H7zm6 0h4v14h-4z" />
+          <path class="hidden group-data-[paused=true]:block" d="M8 5v14l12-7z" />
+        </svg>
+      </span>
     </button>
   </main>
 </BaseLayout>
 
 <style>
+  .homepage-background {
+    /* Let points drift beyond the visible edges before they wrap. */
+    --background-padding: 160px;
+    height: 100vh;
+    height: 100lvh;
+  }
+
+  #homepage-background {
+    top: calc(-1 * var(--background-padding));
+    left: calc(-1 * var(--background-padding));
+    width: calc(100% + 2 * var(--background-padding));
+    height: calc(100% + 2 * var(--background-padding));
+  }
+
   .homepage-details > p {
     position: relative;
     isolation: isolate;
