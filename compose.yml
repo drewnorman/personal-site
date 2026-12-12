@@ -1,8 +1,7 @@
 version: "3"
 
 networks:
-  local:
-  traefik:
+  local-proxy:
     external: true
 
 services:
@@ -13,16 +12,18 @@ services:
     environment:
       ASTRO_TELEMETRY_DISABLED: "1"
       LOCAL_DEV_HTTP: "1"
-      PUBLIC_SITE_URL: "http://site.personal-site.localhost:8080"
+      PUBLIC_SITE_URL: "http://site.personal-site.localhost"
     command: >
       sh -lc "node_modules/.bin/astro dev --host 0.0.0.0 --port 4321"
     expose:
       - "4321"
     labels:
       - traefik.enable=true
+      - traefik.http.routers.personal-site-site.rule=Host(`site.personal-site.localhost`)
+      - traefik.http.routers.personal-site-site.entrypoints=web
+      - traefik.http.routers.personal-site-site.service=personal-site-site
       - traefik.http.services.personal-site-site.loadbalancer.server.port=4321
     networks:
-      - local
-      - traefik
+      - local-proxy
     volumes:
       - .:/workspace:Z
