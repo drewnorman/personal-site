@@ -1,4 +1,5 @@
 ---
+import site from '../constants/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const title = 'Drew Norman | Full Stack Developer';
@@ -44,7 +45,7 @@ const codeLinks = [
       <div class="mx-auto mb-3 aspect-square size-44 overflow-hidden rounded-full sm:mb-4 sm:~w-56/80 sm:~h-56/80" data-animate="portrait">
         <img
           class="block size-full rounded-full border-4 border-site-text object-cover"
-          src="/images/drew.jpg"
+          src={site.imagePath}
           alt="Drew Norman"
           width="680"
           height="680"
