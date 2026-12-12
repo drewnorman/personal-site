@@ -1,16 +1,85 @@
-import type { Container } from '@tsparticles/engine';
+import type { BackgroundDrawContext, Container, ICoordinates } from '@tsparticles/engine';
 
-const particleColor = '#10242d';
+function drawConnection(
+  context: BackgroundDrawContext,
+  start: ICoordinates,
+  end: ICoordinates,
+  maxDistance: number,
+  cornerRadius: number,
+) {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const width = Math.abs(dx);
+  const height = Math.abs(dy);
+  const diagonal = Math.min(width, height);
+  const lead = Math.abs(width - height) / 2;
+  // Center a 45-degree diagonal between two short, parallel segments.
+  const offsetX = width >= height ? Math.sign(dx) * lead : 0;
+  const offsetY = width < height ? Math.sign(dy) * lead : 0;
+  const radius = Math.min(cornerRadius, lead, diagonal / 2);
+
+  context.globalAlpha = Math.max(0, 1 - Math.hypot(dx, dy) / maxDistance);
+  context.beginPath();
+  context.moveTo(start.x, start.y);
+  context.arcTo(start.x + offsetX, start.y + offsetY, end.x - offsetX, end.y - offsetY, radius);
+  context.arcTo(end.x - offsetX, end.y - offsetY, end.x, end.y, radius);
+  context.lineTo(end.x, end.y);
+  context.stroke();
+}
+
+function drawConnections(context: BackgroundDrawContext, container: Container, pointer?: ICoordinates) {
+  const scale = container.retina.pixelRatio;
+  const radius = 184 * scale;
+  const cornerRadius = 8 * scale;
+  const points = container.particles;
+
+  context.save();
+  context.strokeStyle = '#fff';
+  context.lineWidth = 1.4 * scale;
+  context.lineCap = 'round';
+
+  for (let index = 0; index < points.count; index++) {
+    const point = points.get(index);
+
+    if (!point || point.destroyed || point.spawning) {
+      continue;
+    }
+
+    const start = point.getPosition();
+
+    for (const neighbor of points.grid.queryCircle(start, radius)) {
+      if (neighbor.id > point.id) {
+        drawConnection(context, start, neighbor.getPosition(), radius, cornerRadius);
+      }
+    }
+  }
+
+  if (pointer) {
+    const cursor = { x: pointer.x * scale, y: pointer.y * scale };
+    const hoverRadius = 176 * scale;
+
+    for (const point of points.grid.queryCircle(cursor, hoverRadius)) {
+      drawConnection(context, point.getPosition(), cursor, hoverRadius, cornerRadius);
+    }
+  }
+
+  context.restore();
+}
 
 export function initializeHomepageBackground(canvas: HTMLCanvasElement, playback: HTMLButtonElement) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const narrowViewport = window.matchMedia('(max-width: 600px)');
-  const particleCount = () => narrowViewport.matches ? 24 : 58;
+  const particleCount = () => narrowViewport.matches ? 46 : 106;
   let particles: Container | undefined;
   let initialization: Promise<void> | undefined;
   let paused = false;
+  let pointer: ICoordinates | undefined;
 
   function updatePlayback() {
+    if (document.hidden) {
+      pointer = undefined;
+    }
+
     const shouldPlay = !paused && !reducedMotion.matches && !document.hidden;
 
     if (particles) {
@@ -50,20 +119,19 @@ export function initializeHomepageBackground(canvas: HTMLCanvasElement, playback
           // Keep visibility changes and the visitor's pause choice in sync.
           pauseOnBlur: false,
           pauseOnOutsideViewport: false,
+          background: {
+            draw(context: BackgroundDrawContext) {
+              if (particles) {
+                drawConnections(context, particles, pointer);
+              }
+            },
+          },
           particles: {
-            links: { enable: true, color: particleColor, distance: 155, opacity: 0.85, width: 1.4 },
             move: { enable: true, speed: 0.45, outModes: { default: 'out' } },
             number: { value: particleCount() },
-            opacity: { value: 0.45 },
-            paint: { color: { value: particleColor } },
-            size: { value: { min: 1, max: 1.8 } },
-          },
-          interactivity: {
-            detectsOn: 'window',
-            events: {
-              onHover: { enable: window.matchMedia('(any-hover: hover)').matches, mode: 'grab' },
-            },
-            modes: { grab: { distance: 160, links: { opacity: 1 } } },
+            opacity: { value: 0.55 },
+            paint: { color: { value: '#fff' } },
+            size: { value: 1.25 },
           },
         },
       });
@@ -74,6 +142,12 @@ export function initializeHomepageBackground(canvas: HTMLCanvasElement, playback
       }
 
       particles = background;
+
+      window.addEventListener('pointermove', (event) => {
+        pointer = event.pointerType === 'touch' ? undefined : { x: event.clientX, y: event.clientY };
+      }, { passive: true });
+      document.documentElement.addEventListener('pointerleave', () => { pointer = undefined; });
+
       canvas.classList.remove('invisible');
       playback.classList.remove('invisible');
       updatePlayback();
