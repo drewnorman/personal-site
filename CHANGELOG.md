@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1](https://github.com/drewnorman/personal-site/compare/v0.5.0...v0.5.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **site:** stabilize homepage animation at viewport edges ([6da976d](https://github.com/drewnorman/personal-site/commit/6da976df66557791bc4e2e6e41954e31c5189940))
+* **site:** stabilize homepage animation at viewport edges ([71172fd](https://github.com/drewnorman/personal-site/commit/71172fdb4b311733fb58702c8f61b5006e8f44e2))
+
 ## [0.5.0](https://github.com/drewnorman/personal-site/compare/v0.4.2...v0.5.0) (2026-12-12)
 
 
