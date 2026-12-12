@@ -29,7 +29,7 @@ function drawConnection(
 
 function drawConnections(context: BackgroundDrawContext, container: Container, pointer?: ICoordinates) {
   const scale = container.retina.pixelRatio;
-  const radius = 184 * scale;
+  const radius = 144 * scale;
   const cornerRadius = 8 * scale;
   const points = container.particles;
 
@@ -56,7 +56,7 @@ function drawConnections(context: BackgroundDrawContext, container: Container, p
 
   if (pointer) {
     const cursor = { x: pointer.x * scale, y: pointer.y * scale };
-    const hoverRadius = 176 * scale;
+    const hoverRadius = 156 * scale;
 
     for (const point of points.grid.queryCircle(cursor, hoverRadius)) {
       drawConnection(context, point.getPosition(), cursor, hoverRadius, cornerRadius);
@@ -67,9 +67,18 @@ function drawConnections(context: BackgroundDrawContext, container: Container, p
 }
 
 export function initializeHomepageBackground(canvas: HTMLCanvasElement, playback: HTMLButtonElement) {
+  const viewport = canvas.parentElement;
+
+  if (!viewport) {
+    return;
+  }
+
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const narrowViewport = window.matchMedia('(max-width: 600px)');
-  const particleCount = () => narrowViewport.matches ? 46 : 106;
+  const particleCount = () => {
+    const viewportArea = viewport.clientWidth * viewport.clientHeight;
+    const areaPerParticle = Math.max(14_000, viewportArea / 82);
+    return Math.round(canvas.clientWidth * canvas.clientHeight / areaPerParticle);
+  };
   let particles: Container | undefined;
   let initialization: Promise<void> | undefined;
   let paused = false;
@@ -84,15 +93,6 @@ export function initializeHomepageBackground(canvas: HTMLCanvasElement, playback
 
     if (particles) {
       if (shouldPlay) {
-        const points = particles.particles;
-        const difference = particleCount() - points.count;
-
-        if (difference > 0) {
-          points.push(difference);
-        } else if (difference < 0) {
-          points.removeQuantity(-difference);
-        }
-
         particles.play();
       } else {
         particles.pause();
@@ -116,6 +116,9 @@ export function initializeHomepageBackground(canvas: HTMLCanvasElement, playback
           autoPlay: false,
           fullScreen: false,
           fpsLimit: 30,
+          // Leave room for the padded canvas on higher-density displays.
+          detectRetina: canvas.clientWidth * canvas.clientHeight * window.devicePixelRatio ** 2 <= 8_000_000,
+          resize: { enable: false },
           // Keep visibility changes and the visitor's pause choice in sync.
           pauseOnBlur: false,
           pauseOnOutsideViewport: false,
@@ -127,7 +130,7 @@ export function initializeHomepageBackground(canvas: HTMLCanvasElement, playback
             },
           },
           particles: {
-            move: { enable: true, speed: 0.45, outModes: { default: 'out' } },
+            move: { enable: true, speed: 0.45, warp: true, outModes: { default: 'out' } },
             number: { value: particleCount() },
             opacity: { value: 0.55 },
             paint: { color: { value: '#fff' } },
@@ -143,8 +146,26 @@ export function initializeHomepageBackground(canvas: HTMLCanvasElement, playback
 
       particles = background;
 
+      new ResizeObserver(async () => {
+        const { width, height } = background.canvas.size;
+        await background.canvas.windowResize();
+        const points = background.particles;
+        const difference = particleCount() - points.count;
+
+        if (difference > 0) {
+          points.push(difference);
+        } else if (difference < 0) {
+          points.removeQuantity(-difference);
+        }
+
+        if (!background.animationStatus && (width !== background.canvas.size.width || height !== background.canvas.size.height)) {
+          background.draw(true);
+        }
+      }).observe(canvas);
+
       window.addEventListener('pointermove', (event) => {
-        pointer = event.pointerType === 'touch' ? undefined : { x: event.clientX, y: event.clientY };
+        const { left, top } = canvas.getBoundingClientRect();
+        pointer = event.pointerType === 'touch' ? undefined : { x: event.clientX - left, y: event.clientY - top };
       }, { passive: true });
       document.documentElement.addEventListener('pointerleave', () => { pointer = undefined; });
 
@@ -165,7 +186,6 @@ export function initializeHomepageBackground(canvas: HTMLCanvasElement, playback
     updatePlayback();
   });
   reducedMotion.addEventListener('change', updatePlayback);
-  narrowViewport.addEventListener('change', updatePlayback);
   document.addEventListener('visibilitychange', updatePlayback);
   updatePlayback();
 }
