@@ -6,7 +6,7 @@ This repository contains the static-first Astro site for `https://adre.me`. The 
 
 - Nix with flakes enabled
 - Firebase CLI authentication for deploys
-- Podman with an external `traefik` network for containerized local development
+- Podman and a running Traefik service on the external `local-proxy` network for containerized local development
 
 Use the Nix shell for the expected Node, Yarn, Firebase CLI, and OpenTofu toolchain:
 
@@ -25,17 +25,14 @@ yarn dev
 
 Astro serves the site at `http://127.0.0.1:4321/` by default.
 
-For Podman-based development:
+For Podman-based development, install dependencies on the host and start Compose.
 
 ```sh
+yarn install
 podman compose -f compose.yml up
 ```
 
-The Compose service uses `node:22-bookworm-slim`, runs the Astro binary from the bind-mounted workspace, joins the external `traefik` Podman network, and exposes Astro through the global Traefik service at `http://site.personal-site.localhost:8080/`. Run `yarn install` on the host before starting the container so `node_modules/.bin/astro` exists.
-
-The global Traefik provider applies the local default host rule, `service.project.localhost`. When this command runs from the repository root, the Compose project is `personal-site` and the service is `site`, so the default host is `site.personal-site.localhost`. The service only needs labels for enabling Traefik and pointing the load balancer at Astro's port `4321`.
-
-The container sets `LOCAL_DEV_HTTP=1` and `PUBLIC_SITE_URL=http://site.personal-site.localhost:8080` so Astro and Vite stay on plain HTTP locally. HMR is forced to use `ws`, not `wss`.
+Open `http://site.personal-site.localhost/`. The existing Traefik service listens on loopback port 80 and forwards HTTP and Vite's hot-reload WebSocket to Astro on container port `4321` over `local-proxy`. The container runs the Astro binary from the bind-mounted workspace.
 
 ## Build
 

@@ -40,8 +40,10 @@ const codeLinks = [
 ---
 
 <BaseLayout title={title} description={description}>
-  <main class="grid min-h-[100svh] w-full place-items-center box-border px-4 py-5 sm:py-8 md:py-12" aria-labelledby="intro-title">
-    <section class="@container w-full max-w-[46rem] text-center" data-animate-root>
+  <main class="isolate grid min-h-[100svh] w-full place-items-center box-border px-4 py-5 sm:py-8 md:py-12" aria-labelledby="intro-title">
+    <canvas id="homepage-background" class="invisible fixed inset-0 z-0 size-full !pointer-events-none opacity-[0.14] motion-reduce:invisible" aria-hidden="true"></canvas>
+
+    <section class="@container relative z-10 w-full max-w-[46rem] text-center" data-animate-root>
       <div class="mx-auto mb-3 aspect-square size-44 overflow-hidden rounded-full sm:mb-4 sm:~w-56/80 sm:~h-56/80" data-animate="portrait">
         <img
           class="block size-full rounded-full border-4 border-site-text object-cover"
@@ -55,7 +57,7 @@ const codeLinks = [
       <h1 id="intro-title" class="m-0 whitespace-nowrap font-display ~text-5xl/6xl font-normal leading-none" data-animate="name">Drew Norman</h1>
       <p class="mt-1 mb-0 whitespace-nowrap font-heading ~text-xl/2xl font-normal leading-tight" data-animate="career">Full Stack Developer</p>
 
-      <div class="mx-auto mt-5 max-w-[44rem] text-base leading-snug sm:mt-8 sm:~text-lg/xl sm:leading-relaxed" data-animate="details">
+      <div class="homepage-details mx-auto mt-5 max-w-[44rem] text-base leading-snug sm:mt-8 sm:~text-lg/xl sm:leading-relaxed" data-animate="details">
         <p class="my-2 sm:my-3 @md:my-4">
           I'm into
           <a href="https://en.wikipedia.org/wiki/Functional_programming" target="_blank" rel="noopener noreferrer">
@@ -105,11 +107,53 @@ const codeLinks = [
         ))}
       </nav>
     </section>
+
+    <button
+      id="background-playback"
+      class="group invisible fixed bottom-3 right-3 z-20 grid size-11 place-items-center rounded-full bg-black/10 text-white transition-colors hover:bg-black/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:invisible sm:bottom-4 sm:right-4"
+      type="button"
+      aria-label="Pause background"
+      title="Pause background"
+      data-paused="false"
+    >
+      <svg class="size-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+        <path class="group-data-[paused=true]:hidden" d="M7 5h4v14H7zm6 0h4v14h-4z" />
+        <path class="hidden group-data-[paused=true]:block" d="M8 5v14l12-7z" />
+      </svg>
+    </button>
   </main>
 </BaseLayout>
 
+<style>
+  .homepage-details > p {
+    position: relative;
+    isolation: isolate;
+    width: fit-content;
+    margin-inline: auto;
+  }
+
+  .homepage-details > p::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 -0.35rem;
+    border-radius: 0.5rem;
+    background: theme('colors.site.background');
+    box-shadow: 0 0 0.55rem 0.25rem theme('colors.site.background');
+    pointer-events: none;
+  }
+</style>
+
 <script>
   import { gsap } from 'gsap';
+  import { initializeHomepageBackground } from '../scripts/homepage-background';
+
+  const background = document.querySelector<HTMLCanvasElement>('#homepage-background');
+  const playback = document.querySelector<HTMLButtonElement>('#background-playback');
+
+  if (background && playback) {
+    initializeHomepageBackground(background, playback);
+  }
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
