@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.5.0](https://github.com/drewnorman/personal-site/compare/v0.4.2...v0.5.0) (2026-12-12)
+
+
+### Features
+
+* **site:** add interactive homepage background ([7dfa0f2](https://github.com/drewnorman/personal-site/commit/7dfa0f2432399214cfee5fa2bc4fd6249ec9254a))
+* **site:** add interactive homepage background ([c6a5e3f](https://github.com/drewnorman/personal-site/commit/c6a5e3f5279f3c07d6bcf6c9862d08d636e6e1e1))
+* **site:** render denser white background connections ([116ea9d](https://github.com/drewnorman/personal-site/commit/116ea9d86df4a31d1d52c0c8d9a9a7051b4a4dda))
+
+
+### Bug Fixes
+
+* **dev:** route local site through Traefik ([d068283](https://github.com/drewnorman/personal-site/commit/d068283eb19edd8c1950c6e4692b1ad3b02880e0))
+* **site:** make background lines more visible ([7e37cd7](https://github.com/drewnorman/personal-site/commit/7e37cd7084c13b40ba443c64a8823dcbc100ab8d))
+
 ## [0.4.2](https://github.com/drewnorman/personal-site/compare/v0.4.1...v0.4.2) (2026-12-12)
 
 
