@@ -33,9 +33,11 @@ const profiles = [
 ];
 ---
 
-<nav class="profiles" aria-label="Profiles" data-animate="links">
-  {profiles.map((link) => (
+<nav class="profiles" aria-label="Profiles">
+  {profiles.map((link, index) => (
     <a
+      data-animate="link"
+      style={{ '--delay': (1150 + index * 100) + 'ms' }}
       href={link.href}
       target="_blank"
       rel="noopener noreferrer"

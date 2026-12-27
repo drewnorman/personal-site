@@ -1,10 +1,11 @@
-<div class="homepage-background" aria-hidden="true">
-  <canvas id="homepage-background" class="invisible"></canvas>
-</div>
+<canvas
+  id="homepage-background"
+  aria-hidden="true"
+></canvas>
 
 <button
   id="background-playback"
-  class="invisible"
+  hidden
   type="button"
   aria-label="Pause background"
   title="Pause background"
@@ -17,3 +18,14 @@
     </svg>
   </span>
 </button>
+
+<script>
+  import { initializeHomepageBackground } from '../scripts/homepage-background';
+
+  const background = document.querySelector<HTMLCanvasElement>('#homepage-background');
+  const playback = document.querySelector<HTMLButtonElement>('#background-playback');
+
+  if (background && playback) {
+    initializeHomepageBackground(background, playback);
+  }
+</script>
