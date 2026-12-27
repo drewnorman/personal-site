@@ -1,0 +1,103 @@
+---
+import '../styles/photo-viewer.scss';
+---
+
+<div id="link-preview" aria-hidden="true"></div>
+<dialog id="photo-viewer" aria-label="Photo">
+  <img alt="" />
+  <form method="dialog">
+    <button>Close</button>
+  </form>
+</dialog>
+
+<script>
+  const preview = document.querySelector<HTMLElement>('#link-preview')!;
+  const previewsEnabled = window.matchMedia('(width >= 1100px) and (hover: hover) and (pointer: fine)');
+  const details = document.querySelector<HTMLElement>('.homepage-details')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#photo-viewer')!;
+  const image = dialog.querySelector('img')!;
+  let activeLink: HTMLAnchorElement | undefined;
+
+  function hidePreview() {
+    activeLink = undefined;
+    preview.removeAttribute('data-visible');
+  }
+
+  async function loadPreview(link: HTMLAnchorElement) {
+    const thumbnail = new Image();
+    thumbnail.alt = '';
+    thumbnail.src = link.href;
+    await thumbnail.decode();
+    return thumbnail;
+  }
+
+  async function showPreview(link: HTMLAnchorElement) {
+    if (!previewsEnabled.matches || dialog.open || activeLink === link) return;
+
+    if (activeLink) hidePreview();
+    activeLink = link;
+    let thumbnail;
+    try {
+      thumbnail = await loadPreview(link);
+    } catch {
+      if (activeLink === link) hidePreview();
+      return;
+    }
+    if (activeLink !== link) return;
+
+    const bounds = link.getBoundingClientRect();
+    const column = details.getBoundingClientRect();
+    const left = bounds.left + bounds.width / 2 < innerWidth / 2;
+    const gutter = left ? column.left : innerWidth - column.right;
+    const wide = link.hasAttribute('data-wide');
+    const fullWidth = wide ? Math.min(672, innerWidth / 2 - 160) : 384;
+
+    const gap = wide ? 28 : 16;
+    const besidePortrait = gutter < fullWidth && column.top >= innerHeight * 0.4 + 40;
+    const space = besidePortrait ? fullWidth : Math.min(fullWidth + 16, gutter);
+    const center = besidePortrait ? 16 + space / 2 : gutter - space / 2;
+    preview.style.setProperty('--preview-space', Math.min(fullWidth, space) + 'px');
+    preview.style.left = (left ? center : innerWidth - center) + 'px';
+    const anchor = besidePortrait ? column : bounds;
+    const above = besidePortrait || bounds.top > innerHeight / 2;
+    preview.style.top = above ? 'auto' : bounds.bottom + gap + 'px';
+    preview.style.bottom = above ? innerHeight - anchor.top + gap + 'px' : 'auto';
+    preview.style.rotate = link.dataset.tilt ?? '-4deg';
+    preview.replaceChildren(thumbnail);
+    preview.setAttribute('data-visible', '');
+  }
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-photo]')) {
+    link.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') showPreview(link);
+    });
+    link.addEventListener('pointerleave', hidePreview);
+    link.addEventListener('focus', () => {
+      if (link.matches(':focus-visible')) showPreview(link);
+    });
+    link.addEventListener('blur', hidePreview);
+
+    const alt = link.dataset.photo;
+    if (!alt || !dialog.showModal) continue;
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      hidePreview();
+      image.alt = alt;
+      image.src = link.href;
+      dialog.showModal();
+    });
+  }
+
+  dialog.addEventListener('close', hidePreview);
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') hidePreview();
+  });
+  window.addEventListener('scroll', hidePreview);
+  window.addEventListener('resize', hidePreview);
+  previewsEnabled.addEventListener('change', hidePreview);
+</script>

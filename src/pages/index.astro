@@ -5,6 +5,7 @@ import '@fontsource/rubik/latin-300.css';
 import '@fontsource/staatliches/latin-400.css';
 import Background from '../components/Background.astro';
 import ProfileLinks from '../components/ProfileLinks.astro';
+import PhotoViewer from '../components/PhotoViewer.astro';
 import site from '../constants/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/homepage.scss';
@@ -36,11 +37,11 @@ const description = "I'm Drew Norman, a full stack developer interested in funct
         </p>
         <p>
           I like growing
-          <a href="/images/ghost-peppers.jpg" target="_blank" rel="noopener noreferrer">super hots</a>,
+          <a href="/images/ghost-peppers.jpg" data-photo="A harvest of bright red ghost peppers spread out on a towel." target="_blank" rel="noopener noreferrer">super hots</a>,
           watching
           <a href="https://www.imdb.com/title/tt0078748/" target="_blank" rel="noopener noreferrer">scary movies</a>,
           and chilling with
-          <a href="/images/cats.jpg" target="_blank" rel="noopener noreferrer">my cats</a>.
+          <a href="/images/cats.jpg" data-photo="Four snapshots of my cats lounging and cuddling together." data-wide data-tilt="3deg" target="_blank" rel="noopener noreferrer">my cats</a>.
         </p>
         <p>
           I currently work at
@@ -54,6 +55,7 @@ const description = "I'm Drew Norman, a full stack developer interested in funct
       <ProfileLinks />
     </section>
 
+    <PhotoViewer />
     <Background />
   </main>
 </BaseLayout>
