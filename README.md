@@ -16,23 +16,24 @@ nix develop
 
 ## Local Development
 
-From the Nix shell, install dependencies and start Astro:
+From the Nix shell, install dependencies on the host and start Astro with Podman Compose:
 
 ```sh
 yarn install
-yarn dev
+just dev-up
 ```
 
-Astro serves the site at `http://127.0.0.1:4321/` by default.
+Open [http://site.personal-site.localhost/](http://site.personal-site.localhost/). The server runs in the background. Run `just dev-logs` to follow Astro's logs. Press Ctrl+C to stop following without stopping the server.
 
-For Podman-based development, install dependencies on the host and start Compose.
+To stop the server and remove the development container, run:
 
 ```sh
-yarn install
-podman compose -f compose.yml up
+just dev-down
 ```
 
-Open `http://site.personal-site.localhost/`. The existing Traefik service listens on loopback port 80 and forwards HTTP and Vite's hot-reload WebSocket to Astro on container port `4321` over `local-proxy`. The container runs the Astro binary from the bind-mounted workspace.
+Traefik listens on loopback port 80 and forwards HTTP and Vite's hot-reload WebSocket to Astro on container port `4321` over `local-proxy`. The container runs the Astro binary from the bind-mounted workspace.
+
+Use `yarn podman:dev` to run Compose in the foreground, or `yarn dev` to run Astro directly on the host.
 
 ## Build
 
