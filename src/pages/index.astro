@@ -3,17 +3,17 @@ import Background from '../components/Background.astro';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import site from '../constants/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/homepage.scss';
 
 const title = 'Drew Norman | Full Stack Developer';
 const description = "I'm Drew Norman, a full stack developer specializing in functional programming and cloud-native technologies.";
 ---
 
 <BaseLayout title={title} description={description}>
-  <main class="isolate grid min-h-[100svh] w-full place-items-center box-border px-4 py-5 sm:py-8 md:py-12" aria-labelledby="intro-title">
-    <section class="@container relative z-10 w-full max-w-[46rem] text-center" data-animate-root>
-      <div class="mx-auto mb-3 aspect-square size-44 overflow-hidden rounded-full sm:mb-4 sm:~w-56/80 sm:~h-56/80" data-animate="portrait">
+  <main class="homepage" aria-labelledby="intro-title">
+    <section class="intro">
+      <div class="portrait" data-animate="portrait">
         <img
-          class="block size-full rounded-full border-4 border-site-text object-cover"
           src={site.imagePath}
           alt="Drew Norman"
           width="680"
@@ -21,11 +21,11 @@ const description = "I'm Drew Norman, a full stack developer specializing in fun
         />
       </div>
 
-      <h1 id="intro-title" class="m-0 whitespace-nowrap font-display ~text-5xl/6xl font-normal leading-none" data-animate="name">Drew Norman</h1>
-      <p class="mt-1 mb-0 whitespace-nowrap font-heading ~text-xl/2xl font-normal leading-tight" data-animate="career">Full Stack Developer</p>
+      <h1 id="intro-title" data-animate="name">Drew Norman</h1>
+      <p class="career" data-animate="career">Full Stack Developer</p>
 
-      <div class="homepage-details mx-auto mt-5 max-w-[44rem] text-base leading-snug sm:mt-8 sm:~text-lg/xl sm:leading-relaxed" data-animate="details">
-        <p class="my-2 sm:my-3 @md:my-4">
+      <div class="homepage-details" data-animate="details">
+        <p>
           I'm into
           <a href="https://en.wikipedia.org/wiki/Functional_programming" target="_blank" rel="noopener noreferrer">
             functional programming
@@ -35,7 +35,7 @@ const description = "I'm Drew Norman, a full stack developer specializing in fun
             cloud-native technologies
           </a>.
         </p>
-        <p class="my-2 sm:my-3 @md:my-4">
+        <p>
           I like growing
           <a href="/images/ghost-peppers.jpg" target="_blank" rel="noopener noreferrer">
             super hots
@@ -49,13 +49,13 @@ const description = "I'm Drew Norman, a full stack developer specializing in fun
             my cats
           </a>.
         </p>
-        <p class="my-2 sm:my-3 @md:my-4">
+        <p>
           I currently work at
           <a href="https://foxfuelcreative.com/" target="_blank" rel="noopener noreferrer">
             FoxFuel Creative
           </a>.
         </p>
-        <p class="my-2 sm:my-3 @md:my-4">
+        <p>
           Feel free to check out
           <a href="/resume">
             my resume
@@ -70,26 +70,6 @@ const description = "I'm Drew Norman, a full stack developer specializing in fun
     <Background />
   </main>
 </BaseLayout>
-
-<style>
-  .homepage-details > p {
-    position: relative;
-    isolation: isolate;
-    width: fit-content;
-    margin-inline: auto;
-  }
-
-  .homepage-details > p::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0 -0.35rem;
-    border-radius: 0.5rem;
-    background: theme('colors.site.background');
-    box-shadow: 0 0 0.55rem 0.25rem theme('colors.site.background');
-    pointer-events: none;
-  }
-</style>
 
 <script>
   import { gsap } from 'gsap';

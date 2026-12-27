@@ -33,10 +33,15 @@ const profiles = [
 ];
 ---
 
-<nav class="flex flex-wrap justify-center gap-x-5 gap-y-3 pt-3 sm:pt-5" aria-label="Profiles" data-animate="links">
+<nav class="profiles" aria-label="Profiles" data-animate="links">
   {profiles.map((link) => (
-    <a class="grid size-10 place-items-center rounded-full text-site-text opacity-80 transition-opacity duration-200 ease-in-out hover:opacity-100 focus-visible:opacity-100" href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label}>
-      <svg class="size-7 fill-current" viewBox={link.icon.viewBox} aria-hidden="true">
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={link.label}
+    >
+      <svg viewBox={link.icon.viewBox} aria-hidden="true">
         <path d={link.icon.path}></path>
       </svg>
     </a>

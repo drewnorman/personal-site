@@ -62,14 +62,7 @@ The command builds the site and renders `/resume` with headless Chromium. It upd
 
 ## Styling
 
-Use Tailwind CSS for page styling.
-
-The Tailwind setup includes:
-
-- `fluid-tailwind` for clamp-based responsive utilities, such as `~text-lg/xl`.
-- `@tailwindcss/container-queries` for container-scoped variants, such as `@md:my-4`.
-- Project colors and font families in `tailwind.config.cjs`.
-- Global base styles in `src/styles/global.css`.
+Astro compiles SCSS with Dart Sass. Shared colors and font stacks live in `src/styles/_theme.scss`. The layout imports `global.scss` for base styles. The homepage imports `homepage.scss` and its component partials, while `resume.scss` contains both screen and print styles for the résumé.
 
 ## Animation
 
