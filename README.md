@@ -77,7 +77,7 @@ Astro compiles SCSS with Dart Sass. Shared colors and font stacks live in `src/s
 
 ## Animation
 
-Use GSAP first for Astro-native animation. Prefer client-side Astro scripts for page-load, scroll, timeline, and element animation.
+The homepage uses CSS for entrance animations and tsParticles for the interactive background. Respect reduced motion and keep the content usable without JavaScript.
 
 ## Firebase Hosting
 

@@ -17,3 +17,14 @@
     </svg>
   </span>
 </button>
+
+<script>
+  import { initializeHomepageBackground } from '../scripts/homepage-background';
+
+  const background = document.querySelector<HTMLCanvasElement>('#homepage-background');
+  const playback = document.querySelector<HTMLButtonElement>('#background-playback');
+
+  if (background && playback) {
+    initializeHomepageBackground(background, playback);
+  }
+</script>

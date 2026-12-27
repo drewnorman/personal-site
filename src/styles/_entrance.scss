@@ -1,0 +1,38 @@
+@media (prefers-reduced-motion: no-preference) {
+  [data-animate] {
+    animation: enter 600ms cubic-bezier(0.33, 1, 0.68, 1) var(--delay) backwards;
+  }
+
+  /* Keep keyboard focus visible even during the entrance delay. */
+  [data-animate]:focus-within {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-animate="portrait"] {
+    --delay: 100ms;
+    --from: scale(0.95);
+  }
+
+  [data-animate="name"] {
+    --delay: 350ms;
+    --from: translateX(-15px);
+  }
+
+  [data-animate="career"] {
+    --delay: 500ms;
+    --from: translateX(5px);
+  }
+
+  [data-animate="details"] {
+    --delay: 750ms;
+    --from: translateY(40px);
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: var(--from, translateY(32px));
+    }
+  }
+}
