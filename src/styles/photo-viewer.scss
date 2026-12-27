@@ -13,8 +13,13 @@
   translate: -50% 0;
   scale: 0.94;
 
-  img {
+  img, video {
     max-height: 40svh;
+  }
+
+  video {
+    display: block;
+    max-width: 100%;
   }
 
   .scrolling-preview {

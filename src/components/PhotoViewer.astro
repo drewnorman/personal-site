@@ -13,17 +13,37 @@ import '../styles/photo-viewer.scss';
 <script>
   const preview = document.querySelector<HTMLElement>('#link-preview')!;
   const previewsEnabled = window.matchMedia('(width >= 1100px) and (hover: hover) and (pointer: fine)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const details = document.querySelector<HTMLElement>('.homepage-details')!;
   const dialog = document.querySelector<HTMLDialogElement>('#photo-viewer')!;
   const image = dialog.querySelector('img')!;
   let activeLink: HTMLAnchorElement | undefined;
+  let activeVideo: HTMLVideoElement | undefined;
 
   function hidePreview() {
+    activeVideo?.pause();
+    activeVideo = undefined;
     activeLink = undefined;
     preview.removeAttribute('data-visible');
   }
 
   async function loadPreview(link: HTMLAnchorElement) {
+    if (link.dataset.video && !reducedMotion.matches) {
+      const video = document.createElement('video');
+      activeVideo = video;
+      video.muted = true;
+      video.playsInline = true;
+      video.src = link.dataset.video;
+      try {
+        await video.play();
+        return video;
+      } catch {
+        // Only fall back to the still if playback failed while the link was active.
+        if (activeVideo !== video) return;
+        activeVideo = undefined;
+      }
+    }
+
     const thumbnail = new Image();
     thumbnail.alt = '';
     thumbnail.src = link.dataset.preview ?? link.href;
@@ -43,7 +63,7 @@ import '../styles/photo-viewer.scss';
       if (activeLink === link) hidePreview();
       return;
     }
-    if (activeLink !== link) return;
+    if (!thumbnail || activeLink !== link) return;
 
     const bounds = link.getBoundingClientRect();
     const column = details.getBoundingClientRect();
@@ -109,4 +129,5 @@ import '../styles/photo-viewer.scss';
   window.addEventListener('scroll', hidePreview);
   window.addEventListener('resize', hidePreview);
   previewsEnabled.addEventListener('change', hidePreview);
+  reducedMotion.addEventListener('change', hidePreview);
 </script>
