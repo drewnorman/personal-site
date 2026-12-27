@@ -24,6 +24,7 @@
   width: min(100%, 46rem);
   text-align: center;
   container-type: inline-size;
+  font-weight: 300;
 
   h1 {
     font: 400 clamp(3rem, 2.46rem + 1.34vw, 3.75rem) / 1 theme.$display;
@@ -99,6 +100,19 @@
       pointer-events: none;
     }
   }
+
+  a {
+    display: inline-block;
+    font-weight: 600;
+    color: theme.$link;
+    text-decoration: underline transparent;
+    text-underline-offset: 4px;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration-color: currentcolor;
+    }
+  }
 }
 
 .profiles {
@@ -114,7 +128,6 @@
 
   a {
     display: grid;
-    color: theme.$text;
     width: 2.5rem;
     height: 2.5rem;
     place-items: center;
