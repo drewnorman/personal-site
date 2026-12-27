@@ -73,7 +73,7 @@ The command builds the site and renders `/resume` with headless Chromium. It upd
 
 ## Styling
 
-Astro compiles SCSS with Dart Sass. Shared colors and font stacks live in `src/styles/_theme.scss`. The layout imports `global.scss` for base styles. The homepage imports `homepage.scss` and its component partials, while `resume.scss` contains both screen and print styles for the résumé.
+Astro compiles SCSS with Dart Sass. Shared colors and font stacks live in `src/styles/_theme.scss`. The layout imports `global.scss` for base styles. The homepage imports `homepage.scss` and its component partials, while `resume.scss` contains both screen and print styles for the résumé. Fontsource supplies local Heebo, Rubik, and Staatliches files for the homepage.
 
 ## Animation
 

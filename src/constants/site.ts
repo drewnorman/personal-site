@@ -6,7 +6,4 @@ export default {
   url,
   imagePath,
   image: `${url}${imagePath}`,
-  fontUrls: {
-    base: 'https://fonts.googleapis.com/css2?family=Heebo:wght@300&family=Staatliches&family=Rubik:wght@300&display=swap',
-  },
 };
