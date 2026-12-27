@@ -68,6 +68,10 @@ import '../styles/photo-viewer.scss';
     preview.style.top = above ? 'auto' : bounds.bottom + gap + 'px';
     preview.style.bottom = above ? innerHeight - anchor.top + gap + 'px' : 'auto';
     preview.style.rotate = link.dataset.tilt ?? '-4deg';
+    if (link.dataset.scroll) {
+      thumbnail.className = 'scrolling-preview';
+      thumbnail.style.setProperty('--scroll-duration', link.dataset.scroll);
+    }
     preview.replaceChildren(thumbnail);
     preview.setAttribute('data-visible', '');
   }
