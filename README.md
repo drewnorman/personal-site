@@ -4,7 +4,7 @@ This repository contains the static-first Astro site for `https://adre.me`. The 
 
 ## Requirements
 
-- Nix with flakes enabled
+- Nix with flakes enabled for Node.js 22 and Yarn Classic. Outside Nix, use Node.js 22.18+ on the 22.x line or Node.js 24+ for the lint tools.
 - Firebase CLI authentication for deploys
 - Podman and a running Traefik service on the external `local-proxy` network for containerized local development
 
@@ -16,23 +16,24 @@ nix develop
 
 ## Local Development
 
-From the Nix shell, install dependencies and start Astro:
+From the Nix shell, install dependencies on the host and start Astro with Podman Compose:
 
 ```sh
 yarn install
-yarn dev
+just dev-up
 ```
 
-Astro serves the site at `http://127.0.0.1:4321/` by default.
+Open [http://site.personal-site.localhost/](http://site.personal-site.localhost/). The server runs in the background. Run `just dev-logs` to follow Astro's logs. Press Ctrl+C to stop following without stopping the server.
 
-For Podman-based development, install dependencies on the host and start Compose.
+To stop the server and remove the development container, run:
 
 ```sh
-yarn install
-podman compose -f compose.yml up
+just dev-down
 ```
 
-Open `http://site.personal-site.localhost/`. The existing Traefik service listens on loopback port 80 and forwards HTTP and Vite's hot-reload WebSocket to Astro on container port `4321` over `local-proxy`. The container runs the Astro binary from the bind-mounted workspace.
+Traefik listens on loopback port 80 and forwards HTTP and Vite's hot-reload WebSocket to Astro on container port `4321` over `local-proxy`. The container runs the Astro binary from the bind-mounted workspace.
+
+Use `yarn podman:dev` to run Compose in the foreground, or `yarn dev` to run Astro directly on the host.
 
 ## Build
 
@@ -50,6 +51,16 @@ yarn build
 
 The build runs `astro check` before `astro build`. Astro telemetry is disabled in npm scripts so local and container builds do not write user-level telemetry config.
 
+## Linting and tests
+
+Run `yarn test` before committing. It runs `yarn lint` before the type check and production build. CI and the Firebase workflows run the same command, so lint errors and warnings block the build and deployment.
+
+- `yarn lint:code` checks JavaScript, TypeScript, Astro templates, frontmatter, and browser scripts with ESLint.
+- `yarn lint:styles` checks stylesheets under `src/` with Stylelint and its standard SCSS rules.
+- `yarn lint` runs both checks without building the site.
+
+Use `yarn lint:code --fix` or `yarn lint:styles --fix` to apply automatic fixes, then inspect the diff. Keep styles in `src/styles/` so Stylelint checks them.
+
 ## Resume
 
 The public resume page at `/resume` is the editable source for the downloadable PDF. After changing `src/pages/resume.astro` or its stylesheet, regenerate the committed PDF:
@@ -62,14 +73,7 @@ The command builds the site and renders `/resume` with headless Chromium. It upd
 
 ## Styling
 
-Use Tailwind CSS for page styling.
-
-The Tailwind setup includes:
-
-- `fluid-tailwind` for clamp-based responsive utilities, such as `~text-lg/xl`.
-- `@tailwindcss/container-queries` for container-scoped variants, such as `@md:my-4`.
-- Project colors and font families in `tailwind.config.cjs`.
-- Global base styles in `src/styles/global.css`.
+Astro compiles SCSS with Dart Sass. Shared colors and font stacks live in `src/styles/_theme.scss`. The layout imports `global.scss` for base styles. The homepage imports `homepage.scss` and its component partials, while `resume.scss` contains both screen and print styles for the résumé.
 
 ## Animation
 

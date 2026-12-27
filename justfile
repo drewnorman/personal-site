@@ -3,6 +3,18 @@ set dotenv-load := true
 default:
   just --list
 
+# Start Astro in the background at http://site.personal-site.localhost/
+dev-up:
+  podman compose -f compose.yml up -d
+
+# Follow the local Astro server logs
+dev-logs:
+  @trap 'exit 0' INT; podman compose -f compose.yml logs --follow site
+
+# Stop and remove the local development container
+dev-down:
+  podman compose -f compose.yml down
+
 fmt:
   tofu fmt -recursive terraform
 

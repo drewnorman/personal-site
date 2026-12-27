@@ -12,7 +12,7 @@ body.resume-body {
 .resume-body a {
   color: #235a76;
   font-weight: inherit;
-  text-decoration-color: currentColor;
+  text-decoration-color: currentcolor;
 }
 
 .resume-screen-actions {
@@ -207,7 +207,7 @@ body.resume-body {
   font-size: 10.2pt;
 }
 
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .resume-sheet {
     width: 100%;
     margin-bottom: 0;
