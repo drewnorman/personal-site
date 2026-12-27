@@ -77,7 +77,7 @@ Astro compiles SCSS with Dart Sass. Shared colors and font stacks live in `src/s
 
 ## Animation
 
-The homepage uses CSS for entrance animations and tsParticles for the interactive background. Respect reduced motion and keep the content usable without JavaScript.
+The homepage uses CSS for entrance animations and a dedicated canvas for the interactive background. Respect reduced motion and keep the content usable without JavaScript.
 
 ## Firebase Hosting
 

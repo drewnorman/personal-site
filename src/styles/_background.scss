@@ -1,36 +1,17 @@
 @use "theme";
 
-.homepage-background {
-  // Let points drift beyond the visible edges before they wrap.
-  --background-padding: 160px;
-
+#homepage-background {
   position: fixed;
   inset: 0 0 auto;
   z-index: 0;
-  overflow: hidden;
   pointer-events: none;
+  width: 100%;
   height: 100vh;
   height: 100lvh;
-}
-
-#homepage-background {
-  position: absolute;
-  top: calc(-1 * var(--background-padding));
-  left: calc(-1 * var(--background-padding));
-  width: calc(100% + 2 * var(--background-padding));
-  height: calc(100% + 2 * var(--background-padding));
-  pointer-events: none !important;
   opacity: 0.14;
 }
 
-.homepage-background .invisible,
-#background-playback.invisible {
-  visibility: hidden;
-}
-
 #background-playback {
-  display: grid;
-  place-items: center;
   position: fixed;
   right: 0.75rem;
   bottom: 0.75rem;
@@ -75,6 +56,6 @@
 @media (prefers-reduced-motion: reduce) {
   #homepage-background,
   #background-playback {
-    visibility: hidden;
+    display: none;
   }
 }

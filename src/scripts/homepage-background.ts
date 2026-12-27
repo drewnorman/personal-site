@@ -1,14 +1,21 @@
-import type { BackgroundDrawContext, Container, ICoordinates } from '@tsparticles/engine';
+type Point = { x: number; y: number };
+type Particle = Point & { vx: number; vy: number };
+
+// Wrap outside both connection radii so lines never pop at the viewport edges.
+const padding = 160;
+const frameInterval = 1000 / 30;
 
 function drawConnection(
-  context: BackgroundDrawContext,
-  start: ICoordinates,
-  end: ICoordinates,
+  context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  start: Point,
+  end: Point,
   maxDistance: number,
-  cornerRadius: number,
 ) {
   const dx = end.x - start.x;
   const dy = end.y - start.y;
+  const distanceSquared = dx * dx + dy * dy;
+  if (distanceSquared >= maxDistance * maxDistance) return;
+
   const width = Math.abs(dx);
   const height = Math.abs(dy);
   const diagonal = Math.min(width, height);
@@ -16,9 +23,9 @@ function drawConnection(
   // Center a 45-degree diagonal between two short, parallel segments.
   const offsetX = width >= height ? Math.sign(dx) * lead : 0;
   const offsetY = width < height ? Math.sign(dy) * lead : 0;
-  const radius = Math.min(cornerRadius, lead, diagonal / 2);
+  const radius = Math.min(8, lead, diagonal / 2);
 
-  context.globalAlpha = Math.max(0, 1 - Math.hypot(dx, dy) / maxDistance);
+  context.globalAlpha = 1 - Math.sqrt(distanceSquared) / maxDistance;
   context.beginPath();
   context.moveTo(start.x, start.y);
   context.arcTo(start.x + offsetX, start.y + offsetY, end.x - offsetX, end.y - offsetY, radius);
@@ -27,156 +34,107 @@ function drawConnection(
   context.stroke();
 }
 
-function drawConnections(context: BackgroundDrawContext, container: Container, pointer?: ICoordinates) {
-  const scale = container.retina.pixelRatio;
-  const radius = 144 * scale;
-  const cornerRadius = 8 * scale;
-  const points = container.particles;
-
-  context.save();
-  context.strokeStyle = '#fff';
-  context.lineWidth = 1.4 * scale;
-  context.lineCap = 'round';
-
-  for (let index = 0; index < points.count; index++) {
-    const point = points.get(index);
-
-    if (!point || point.destroyed || point.spawning) {
-      continue;
-    }
-
-    const start = point.getPosition();
-
-    for (const neighbor of points.grid.queryCircle(start, radius)) {
-      if (neighbor.id > point.id) {
-        drawConnection(context, start, neighbor.getPosition(), radius, cornerRadius);
-      }
-    }
-  }
-
-  if (pointer) {
-    const cursor = { x: pointer.x * scale, y: pointer.y * scale };
-    const hoverRadius = 156 * scale;
-
-    for (const point of points.grid.queryCircle(cursor, hoverRadius)) {
-      drawConnection(context, point.getPosition(), cursor, hoverRadius, cornerRadius);
-    }
-  }
-
-  context.restore();
-}
-
 export function initializeHomepageBackground(canvas: HTMLCanvasElement, playback: HTMLButtonElement) {
-  const viewport = canvas.parentElement;
-
-  if (!viewport) {
-    return;
-  }
+  const surface = canvas.transferControlToOffscreen?.() ?? canvas;
+  const context = surface.getContext('2d');
+  if (!context) return;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const particleCount = () => {
-    const viewportArea = viewport.clientWidth * viewport.clientHeight;
-    const areaPerParticle = Math.max(14_000, viewportArea / 82);
-    return Math.round(canvas.clientWidth * canvas.clientHeight / areaPerParticle);
-  };
-  let particles: Container | undefined;
-  let initialization: Promise<void> | undefined;
+  const points: Particle[] = [];
+  let width = 0;
+  let height = 0;
+  let pointer: Point | undefined;
   let paused = false;
-  let pointer: ICoordinates | undefined;
+  let frame = 0;
+  let previous = 0;
+
+  const draw = (seconds: number) => {
+    context.clearRect(0, 0, width, height);
+    const spanX = width + 2 * padding;
+    const spanY = height + 2 * padding;
+
+    for (let i = 0; i < points.length; i++) {
+      const point = points[i];
+      point.x += point.vx * seconds;
+      point.y += point.vy * seconds;
+      if (point.x < -padding) point.x += spanX;
+      if (point.x > width + padding) point.x -= spanX;
+      if (point.y < -padding) point.y += spanY;
+      if (point.y > height + padding) point.y -= spanY;
+
+      context.globalAlpha = 0.55;
+      context.beginPath();
+      context.arc(point.x, point.y, 1.25, 0, 2 * Math.PI);
+      context.fill();
+
+      // Earlier points have already moved. Visit each pair just once.
+      for (let j = 0; j < i; j++) {
+        drawConnection(context, point, points[j], 144);
+      }
+      if (pointer) drawConnection(context, point, pointer, 156);
+    }
+  };
+
+  const resize = () => {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (!w || !h) return;
+
+    // Use CSS coordinates for motion and cap the backing buffer on high-DPI screens.
+    const scale = Math.min(devicePixelRatio, Math.sqrt(8_000_000 / (w * h)));
+    surface.width = Math.round(w * scale);
+    surface.height = Math.round(h * scale);
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.strokeStyle = context.fillStyle = '#fff';
+    context.lineWidth = 1.4;
+    context.lineCap = 'round';
+
+    const spanX = w + 2 * padding;
+    const spanY = h + 2 * padding;
+    const count = Math.round(spanX * spanY / Math.max(14_000, w * h / 82));
+    points.length = Math.min(points.length, count);
+    for (const point of points) {
+      point.x = (point.x + padding) * spanX / (width + 2 * padding) - padding;
+      point.y = (point.y + padding) * spanY / (height + 2 * padding) - padding;
+    }
+    while (points.length < count) {
+      const angle = Math.random() * 2 * Math.PI;
+      points.push({
+        x: Math.random() * spanX - padding,
+        y: Math.random() * spanY - padding,
+        vx: Math.cos(angle) * 13.5,
+        vy: Math.sin(angle) * 13.5,
+      });
+    }
+
+    width = w;
+    height = h;
+    draw(0);
+  };
+
+  function tick(now: number) {
+    const elapsed = now - previous;
+    if (elapsed >= frameInterval - 0.5) {
+      draw(Math.min(elapsed, 100) / 1000);
+      previous = now;
+    }
+    frame = requestAnimationFrame(tick);
+  }
 
   function updatePlayback() {
-    if (document.hidden) {
+    cancelAnimationFrame(frame);
+    if (paused || reducedMotion.matches || document.hidden) {
       pointer = undefined;
+      return;
     }
-
-    const shouldPlay = !paused && !reducedMotion.matches && !document.hidden;
-
-    if (particles) {
-      if (shouldPlay) {
-        particles.play();
-      } else {
-        particles.pause();
-      }
-    } else if (shouldPlay) {
-      initialization ??= loadBackground();
-    }
+    previous = performance.now();
+    frame = requestAnimationFrame(tick);
   }
 
-  async function loadBackground() {
-    try {
-      const [{ tsParticles }, { loadSlim }] = await Promise.all([
-        import('@tsparticles/engine'),
-        import('@tsparticles/slim'),
-      ]);
-      await loadSlim(tsParticles);
-
-      const background = await tsParticles.load({
-        element: canvas,
-        options: {
-          autoPlay: false,
-          fullScreen: false,
-          fpsLimit: 30,
-          // Leave room for the padded canvas on higher-density displays.
-          detectRetina: canvas.clientWidth * canvas.clientHeight * window.devicePixelRatio ** 2 <= 8_000_000,
-          resize: { enable: false },
-          // Keep visibility changes and the visitor's pause choice in sync.
-          pauseOnBlur: false,
-          pauseOnOutsideViewport: false,
-          background: {
-            draw(context: BackgroundDrawContext) {
-              if (particles) {
-                drawConnections(context, particles, pointer);
-              }
-            },
-          },
-          particles: {
-            move: { enable: true, speed: 0.45, warp: true, outModes: { default: 'out' } },
-            number: { value: particleCount() },
-            opacity: { value: 0.55 },
-            paint: { color: { value: '#fff' } },
-            size: { value: 1.25 },
-          },
-        },
-      });
-
-      if (!background?.canvas.renderCanvas?.getContext('2d')) {
-        background?.destroy();
-        return;
-      }
-
-      particles = background;
-
-      new ResizeObserver(async () => {
-        const { width, height } = background.canvas.size;
-        await background.canvas.windowResize();
-        const points = background.particles;
-        const difference = particleCount() - points.count;
-
-        if (difference > 0) {
-          points.push(difference);
-        } else if (difference < 0) {
-          points.removeQuantity(-difference);
-        }
-
-        if (!background.animationStatus && (width !== background.canvas.size.width || height !== background.canvas.size.height)) {
-          background.draw(true);
-        }
-      }).observe(canvas);
-
-      window.addEventListener('pointermove', (event) => {
-        const { left, top } = canvas.getBoundingClientRect();
-        pointer = event.pointerType === 'touch' ? undefined : { x: event.clientX - left, y: event.clientY - top };
-      }, { passive: true });
-      document.documentElement.addEventListener('pointerleave', () => { pointer = undefined; });
-
-      canvas.classList.remove('invisible');
-      playback.classList.remove('invisible');
-      updatePlayback();
-    } catch (error) {
-      console.warn('Could not initialize the homepage background.', error);
-    }
-  }
-
+  window.addEventListener('pointermove', event => {
+    pointer = event.pointerType === 'touch' ? undefined : { x: event.clientX, y: event.clientY };
+  });
+  document.documentElement.addEventListener('pointerleave', () => { pointer = undefined; });
   playback.addEventListener('click', () => {
     paused = !paused;
     const label = paused ? 'Resume background' : 'Pause background';
@@ -187,5 +145,7 @@ export function initializeHomepageBackground(canvas: HTMLCanvasElement, playback
   });
   reducedMotion.addEventListener('change', updatePlayback);
   document.addEventListener('visibilitychange', updatePlayback);
+  new ResizeObserver(resize).observe(canvas);
+  playback.hidden = false;
   updatePlayback();
 }
