@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.1](https://github.com/drewnorman/personal-site/compare/v0.6.0...v0.6.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **resume:** restore experience bullets and improve mobile readability ([a9b07c1](https://github.com/drewnorman/personal-site/commit/a9b07c1649f5f9ed28d31e1348aee38ef4e78d57))
+* **resume:** restore experience bullets and improve mobile readability ([f80f333](https://github.com/drewnorman/personal-site/commit/f80f3335508863e7c16c2d0632f9191cbe0ea16a))
+
 ## [0.6.0](https://github.com/drewnorman/personal-site/compare/v0.5.1...v0.6.0) (2026-12-27)
 
 
