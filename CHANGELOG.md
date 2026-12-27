@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.6.0](https://github.com/drewnorman/personal-site/compare/v0.5.1...v0.6.0) (2026-12-27)
+
+
+### Features
+
+* **site:** add a scrolling résumé preview ([81e64e5](https://github.com/drewnorman/personal-site/commit/81e64e5439d46342eca3247061e226c29aa1db81))
+* **site:** preview and open photos in an accessible dialog ([dfe60e3](https://github.com/drewnorman/personal-site/commit/dfe60e3c4cd2d9080ae636204a34a5d72705b489))
+* **site:** preview code and a film still on homepage links ([135d0cf](https://github.com/drewnorman/personal-site/commit/135d0cfec46f86311bc68f0601eeaf0457c418c2))
+* **site:** preview FoxFuel with muted video and a still fallback ([dede701](https://github.com/drewnorman/personal-site/commit/dede701057fc841edd92d8a7048bdbd2d5057b53))
+* **site:** refresh homepage introduction and link previews ([c5f2a89](https://github.com/drewnorman/personal-site/commit/c5f2a89d56a93ad9866010449f2b53524fbfaf0b))
+* **site:** refresh the introduction and add an email link ([365bf97](https://github.com/drewnorman/personal-site/commit/365bf97cee1b3c2ccaed4a7b60a86c7c23d5ce11))
+
+
+### Bug Fixes
+
+* **site:** constrain portrait sizing on short viewports ([4543c57](https://github.com/drewnorman/personal-site/commit/4543c57ee3c04eb434e5faa0f49a152c4b492684))
+* **site:** improve homepage typography and short-screen layout ([55bdcbe](https://github.com/drewnorman/personal-site/commit/55bdcbed6333257116c3064bf8296fc036702c18))
+* **site:** improve link hover and keyboard focus feedback ([d33d142](https://github.com/drewnorman/personal-site/commit/d33d142b7c879db16f6ab2300f6002cea039eef6))
+* **site:** prevent heading overflow when fonts are unavailable ([1d189bb](https://github.com/drewnorman/personal-site/commit/1d189bb3260813665e2c5d8738e8912d66089387))
+
+
+### Performance Improvements
+
+* **site:** replace GSAP and tsParticles with CSS and native canvas ([dd17ffd](https://github.com/drewnorman/personal-site/commit/dd17ffd8bd8ec2b5268b0f5f41650dab6a52f513))
+* **site:** replace GSAP entrance animations with CSS ([a45c2ab](https://github.com/drewnorman/personal-site/commit/a45c2ab79ae7ff1c0a529dc44fd14fc45008177e))
+* **site:** replace tsParticles with a native canvas background ([20ccc38](https://github.com/drewnorman/personal-site/commit/20ccc38a0bd9ab15cf363f6a00efbb16555daa6d))
+* **site:** self-host the three homepage fonts ([d3b68ad](https://github.com/drewnorman/personal-site/commit/d3b68addb41405e4adb18952a9b7f07039c57a53))
+
 ## [0.5.1](https://github.com/drewnorman/personal-site/compare/v0.5.0...v0.5.1) (2026-12-12)
 
 
