@@ -27,7 +27,7 @@
 
   h1 {
     font: 400 clamp(3rem, 2.46rem + 1.34vw, 3.75rem) / 1 theme.$display;
-    white-space: nowrap;
+    text-wrap: balance;
   }
 }
 
@@ -56,7 +56,7 @@
 .career {
   margin-top: 0.25rem;
   font-family: theme.$heading;
-  white-space: nowrap;
+  text-wrap: balance;
   font-size: clamp(1.25rem, 1.07rem + 0.45vw, 1.5rem);
   line-height: clamp(1.75rem, 1.57rem + 0.45vw, 2rem);
 }
@@ -64,6 +64,7 @@
 .homepage-details {
   margin: 1.25rem auto 0;
   max-width: 44rem;
+  text-wrap: balance;
   line-height: 1.375;
 
   @media (width >= theme.$wide) {
