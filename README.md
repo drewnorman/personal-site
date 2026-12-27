@@ -4,7 +4,7 @@ This repository contains the static-first Astro site for `https://adre.me`. The 
 
 ## Requirements
 
-- Nix with flakes enabled
+- Nix with flakes enabled for Node.js 22 and Yarn Classic. Outside Nix, use Node.js 22.18+ on the 22.x line or Node.js 24+ for the lint tools.
 - Firebase CLI authentication for deploys
 - Podman and a running Traefik service on the external `local-proxy` network for containerized local development
 
@@ -49,6 +49,16 @@ yarn build
 ```
 
 The build runs `astro check` before `astro build`. Astro telemetry is disabled in npm scripts so local and container builds do not write user-level telemetry config.
+
+## Linting and tests
+
+Run `yarn test` before committing. It runs `yarn lint` before the type check and production build. CI and the Firebase workflows run the same command, so lint errors and warnings block the build and deployment.
+
+- `yarn lint:code` checks JavaScript, TypeScript, Astro templates, frontmatter, and browser scripts with ESLint.
+- `yarn lint:styles` checks stylesheets under `src/` with Stylelint and its standard SCSS rules.
+- `yarn lint` runs both checks without building the site.
+
+Use `yarn lint:code --fix` or `yarn lint:styles --fix` to apply automatic fixes, then inspect the diff. Keep styles in `src/styles/` so Stylelint checks them.
 
 ## Resume
 
