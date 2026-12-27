@@ -100,7 +100,7 @@
   }
 
   a {
-    display: inline-block;
+    white-space: nowrap;
     font-weight: 600;
     color: theme.$link;
     text-decoration: underline transparent;
