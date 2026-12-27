@@ -14,7 +14,7 @@
   }
 
   @media (width >= 48rem) {
-    padding-block: 3rem;
+    padding-block: min(3rem, 5svh);
   }
 }
 
@@ -36,13 +36,11 @@
   margin: 0 auto 0.75rem;
   width: 11rem;
   aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 9999px;
 
   @media (width >= theme.$wide) {
     margin-bottom: 1rem;
     width: clamp(14rem, 9.71rem + 10.71vw, 20rem);
-    height: clamp(14rem, 9.71rem + 10.71vw, 20rem);
+    max-width: max(11rem, 34svh);
   }
 
   img {
