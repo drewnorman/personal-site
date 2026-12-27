@@ -26,7 +26,7 @@ import '../styles/photo-viewer.scss';
   async function loadPreview(link: HTMLAnchorElement) {
     const thumbnail = new Image();
     thumbnail.alt = '';
-    thumbnail.src = link.href;
+    thumbnail.src = link.dataset.preview ?? link.href;
     await thumbnail.decode();
     return thumbnail;
   }
@@ -50,14 +50,19 @@ import '../styles/photo-viewer.scss';
     const left = bounds.left + bounds.width / 2 < innerWidth / 2;
     const gutter = left ? column.left : innerWidth - column.right;
     const wide = link.hasAttribute('data-wide');
-    const fullWidth = wide ? Math.min(672, innerWidth / 2 - 160) : 384;
+    const large = link.hasAttribute('data-preview-width');
+    // Allow for two 6px borders and a 16px gutter on each side.
+    const frameWidth = Number(link.dataset.previewWidth ?? 340) + 44;
+    const fullWidth = wide ? Math.min(672, innerWidth / 2 - 160) : Math.min(frameWidth, innerWidth / 2 - 64);
 
-    const gap = wide ? 28 : 16;
-    const besidePortrait = gutter < fullWidth && column.top >= innerHeight * 0.4 + 40;
-    const space = besidePortrait ? fullWidth : Math.min(fullWidth + 16, gutter);
-    const center = besidePortrait ? 16 + space / 2 : gutter - space / 2;
+    // Larger previews may overlap nearby copy, but always clear the active link.
+    const gap = wide || large ? 28 : 16;
+    const nearEdge = gutter < fullWidth && (large || column.top >= innerHeight * 0.4 + 40);
+    const space = nearEdge ? fullWidth : Math.min(fullWidth + 16, gutter);
+    const center = nearEdge ? 16 + space / 2 : gutter - space / 2;
     preview.style.setProperty('--preview-space', Math.min(fullWidth, space) + 'px');
     preview.style.left = (left ? center : innerWidth - center) + 'px';
+    const besidePortrait = nearEdge && !large;
     const anchor = besidePortrait ? column : bounds;
     const above = besidePortrait || bounds.top > innerHeight / 2;
     preview.style.top = above ? 'auto' : bounds.bottom + gap + 'px';
@@ -67,7 +72,7 @@ import '../styles/photo-viewer.scss';
     preview.setAttribute('data-visible', '');
   }
 
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-photo]')) {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-photo], a[data-preview]')) {
     link.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse') showPreview(link);
     });
