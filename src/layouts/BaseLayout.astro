@@ -6,10 +6,9 @@ interface Props {
   title: string;
   description: string;
   bodyClass?: string;
-  loadFonts?: boolean;
 }
 
-const { title, description, bodyClass, loadFonts = true } = Astro.props;
+const { title, description, bodyClass } = Astro.props;
 const pageUrl = new URL(Astro.url.pathname, site.url).toString();
 ---
 
@@ -32,13 +31,6 @@ const pageUrl = new URL(Astro.url.pathname, site.url).toString();
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={site.image} />
     <link rel="icon" href="/favicon.ico" />
-    {loadFonts && (
-      <>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href={site.fontUrls.base} rel="stylesheet" />
-      </>
-    )}
   </head>
   <body class={bodyClass}>
     <slot />

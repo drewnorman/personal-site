@@ -788,6 +788,21 @@
     "@eslint/core" "^1.2.1"
     levn "^0.4.1"
 
+"@fontsource/heebo@^6.0.0":
+  version "6.0.0"
+  resolved "https://registry.yarnpkg.com/@fontsource/heebo/-/heebo-6.0.0.tgz#758b85780e5430be98e4177aa39800b6a31e7861"
+  integrity sha512-RxXuR2hatGSWBb2k/3W/IjTnrO3oHpZYSR9us5qW7DhW/5BpgQ+DoVcTuiyQPMBi58DNNHMs3fCvVd+j2nu1Ow==
+
+"@fontsource/rubik@^6.0.0":
+  version "6.0.0"
+  resolved "https://registry.yarnpkg.com/@fontsource/rubik/-/rubik-6.0.0.tgz#5386c083e0851cf2b7a6de9ca9ee62f8f6557f2e"
+  integrity sha512-8JiXJNVQnO4VYMlQIf8MP6mlexm9rT6MmrKojjO+xLRTjmTAxm6xBIRrQQrWoRT7WechtWUok5NbbzMZT06FvQ==
+
+"@fontsource/staatliches@^6.0.0":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/staatliches/-/staatliches-6.0.1.tgz#571675e489212a62e2cd8dee5490f00b193dab62"
+  integrity sha512-/eHyp1hWzs3S7ZT8JUlsYBJd2V8ArcLjcjBkX0MM7BJO4zXISYVm3QVELfJEd0nMHQT8w0fwHsyzoNUmyghzKA==
+
 "@google-cloud/cloud-sql-connector@^1.3.3":
   version "1.11.0"
   resolved "https://registry.yarnpkg.com/@google-cloud/cloud-sql-connector/-/cloud-sql-connector-1.11.0.tgz#94203cc26d8deb37841864e3ddc1374550b47bc9"

@@ -14,7 +14,7 @@
   }
 
   @media (width >= 48rem) {
-    padding-block: 3rem;
+    padding-block: min(3rem, 5svh);
   }
 }
 
@@ -24,10 +24,11 @@
   width: min(100%, 46rem);
   text-align: center;
   container-type: inline-size;
+  font-weight: 300;
 
   h1 {
     font: 400 clamp(3rem, 2.46rem + 1.34vw, 3.75rem) / 1 theme.$display;
-    white-space: nowrap;
+    text-wrap: balance;
   }
 }
 
@@ -35,13 +36,11 @@
   margin: 0 auto 0.75rem;
   width: 11rem;
   aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 9999px;
 
   @media (width >= theme.$wide) {
     margin-bottom: 1rem;
     width: clamp(14rem, 9.71rem + 10.71vw, 20rem);
-    height: clamp(14rem, 9.71rem + 10.71vw, 20rem);
+    max-width: max(11rem, 34svh);
   }
 
   img {
@@ -56,7 +55,7 @@
 .career {
   margin-top: 0.25rem;
   font-family: theme.$heading;
-  white-space: nowrap;
+  text-wrap: balance;
   font-size: clamp(1.25rem, 1.07rem + 0.45vw, 1.5rem);
   line-height: clamp(1.75rem, 1.57rem + 0.45vw, 2rem);
 }
@@ -64,6 +63,7 @@
 .homepage-details {
   margin: 1.25rem auto 0;
   max-width: 44rem;
+  text-wrap: balance;
   line-height: 1.375;
 
   @media (width >= theme.$wide) {
@@ -98,6 +98,19 @@
       pointer-events: none;
     }
   }
+
+  a {
+    display: inline-block;
+    font-weight: 600;
+    color: theme.$link;
+    text-decoration: underline transparent;
+    text-underline-offset: 4px;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration-color: currentcolor;
+    }
+  }
 }
 
 .profiles {
@@ -113,7 +126,6 @@
 
   a {
     display: grid;
-    color: theme.$text;
     width: 2.5rem;
     height: 2.5rem;
     place-items: center;
