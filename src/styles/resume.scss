@@ -30,9 +30,10 @@ body.resume-body {
   text-decoration: none;
 }
 
-.resume-screen-actions a:hover,
-.resume-screen-actions a:focus-visible {
+.resume-body a:hover,
+.resume-body a:focus-visible {
   text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .resume-screen-actions .resume-download {
@@ -156,8 +157,13 @@ body.resume-body {
 }
 
 .resume-role ul {
+  list-style: disc;
   margin: 0.25rem 0 0;
   padding-left: 1.15rem;
+}
+
+.resume-role li::marker {
+  color: #235a76;
 }
 
 .resume-role li {
@@ -207,13 +213,14 @@ body.resume-body {
   font-size: 10.2pt;
 }
 
-@media (width <= 640px) {
+@media screen and (width <= 640px) {
   .resume-sheet {
     width: 100%;
     margin-bottom: 0;
     padding: 1.5rem 1.25rem 2rem;
     box-shadow: none;
-    font-size: 10.5pt;
+    font-size: 1rem;
+    line-height: 1.5;
   }
 
   .resume-header {
@@ -222,7 +229,20 @@ body.resume-body {
 
   .resume-contact {
     margin-top: 0.65rem;
+    font-size: 0.875rem;
+    gap: 0.25rem;
     text-align: left;
+  }
+
+  .resume-contact a {
+    width: fit-content;
+    overflow-wrap: anywhere;
+  }
+
+  .resume-role-heading h4,
+  .resume-work-example h3,
+  .resume-education p {
+    font-size: 1rem;
   }
 
   .resume-role-heading {
